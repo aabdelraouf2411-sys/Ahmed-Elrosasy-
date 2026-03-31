@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Behavior Activity — Horse Shoeing Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #0a0f0c;
+      --bg-warm: #0d1410;
+      --bg-card: #121a15;
+      --fg: #eae6df;
+      --fg-muted: #8a9488;
+      --accent: #d4a641;
+      --accent-light: #e8c36a;
+      --accent-dark: #a8802e;
+      --green: #4a9e6e;
+      --green-dark: #357a50;
+      --sage: #72b890;
+      --brown: #6a7a5e;
+      --border: #1e2b22;
+      --border-light: #2a3a30;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; scrollbar-width:thin; scrollbar-color:var(--accent-dark) var(--bg); }
+    body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--fg); overflow-x:hidden; }
+    h1,h2,h3,h4,h5,h6 { font-family:'Playfair Display',serif; }
+    .noise { position:fixed; inset:0; z-index:9000; pointer-events:none; opacity:.02;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size:128px; }
+    .reveal { opacity:0; transform:translateY(40px); transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1); }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    .reveal-d1{transition-delay:.1s}.reveal-d2{transition-delay:.2s}.reveal-d3{transition-delay:.3s}.reveal-d4{transition-delay:.4s}
+    .nav-glass { backdrop-filter:blur(24px) saturate(1.3); -webkit-backdrop-filter:blur(24px) saturate(1.3); }
+    .nav-link { position:relative; }
+    .nav-link::after { content:''; position:absolute; bottom:-2px; left:50%; width:0; height:1.5px; background:var(--accent); transition:width .3s,left .3s; }
+    .nav-link:hover::after,.nav-link.active::after { width:100%; left:0; }
+    .hero-glow { position:absolute; border-radius:50%; pointer-events:none; filter:blur(80px); }
+    .hero-line { overflow:hidden; }
+    .hero-line span { display:inline-block; transform:translateY(110%); animation:slideUp .9s cubic-bezier(.16,1,.3,1) forwards; }
+    @keyframes slideUp { to{transform:translateY(0);} }
+    .tab-btn { transition:all .3s; border-bottom:2px solid transparent; }
+    .tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+    .tab-panel { display:none; animation:fadeIn .5s ease; }
+    .tab-panel.active { display:block; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
+    .accordion-body { max-height:0; overflow:hidden; transition:max-height .5s cubic-bezier(.16,1,.3,1),padding .3s; }
+    .accordion-body.open { max-height:2000px; }
+    .accordion-icon { transition:transform .3s; }
+    .accordion-icon.rotated { transform:rotate(45deg); }
+    .info-card { transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s,border-color .4s; }
+    .info-card:hover { transform:translateY(-4px); box-shadow:0 12px 40px rgba(212,166,65,.07); border-color:var(--accent-dark); }
+    .fault-card { transition:border-color .3s; }
+    .fault-card:hover { border-color:var(--accent); }
+    .shoe-card { transition:all .4s cubic-bezier(.16,1,.3,1); }
+    .shoe-card:hover { transform:translateY(-6px) scale(1.01); border-color:var(--accent); }
+    .tool-icon { transition:transform .3s,color .3s; }
+    .info-card:hover .tool-icon { transform:scale(1.15); color:var(--accent); }
+    .highlight-box { border-left:3px solid var(--accent); background:rgba(212,166,65,.04); }
+    .section-divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-light),transparent); }
+    .stat-value { font-variant-numeric:tabular-nums; }
+    .hoof-part { transition:fill .3s,stroke .3s; cursor:pointer; }
+    .hoof-part:hover { fill:rgba(212,166,65,.15); stroke:var(--accent); }
+    .marquee-track { display:flex; width:max-content; animation:marquee 30s linear infinite; }
+    @keyframes marquee { 0%{transform:translateX(0);} 100%{transform:translateX(-50%);} }
+    @keyframes scrollDot { 0%,100%{transform:translateY(0);opacity:1;} 50%{transform:translateY(8px);opacity:.3;} }
+    @media(max-width:768px){ .hero-title{font-size:2.5rem!important;} }
+    @media(prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} .hero-line span{animation:none;transform:none;} .marquee-track{animation:none;} }
+    ::-webkit-scrollbar{width:6px;} ::-webkit-scrollbar-track{background:var(--bg);} ::-webkit-scrollbar-thumb{background:var(--accent-dark);border-radius:3px;}
+    .quiz-option { transition:all .3s; cursor:pointer; border:1.5px solid var(--border); }
+    .quiz-option:hover { border-color:var(--accent); background:rgba(212,166,65,.04); }
+    .quiz-option.selected { border-color:var(--accent); background:rgba(212,166,65,.08); }
+    .quiz-option.correct { border-color:var(--green)!important; background:rgba(74,158,110,.12)!important; }
+    .quiz-option.wrong { border-color:#c0392b!important; background:rgba(192,57,43,.08)!important; }
+    .quiz-option.disabled { pointer-events:none; }
+    .quiz-progress-bar { transition:width .5s cubic-bezier(.16,1,.3,1); }
+    .quiz-result-ring { transition:stroke-dashoffset 1.2s cubic-bezier(.16,1,.3,1); }
+    @keyframes popIn { from{transform:scale(0.8);opacity:0;} to{transform:scale(1);opacity:1;} }
+    .pop-in { animation:popIn .5s cubic-bezier(.16,1,.3,1) forwards; }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg:'#0a0f0c', bgwarm:'#0d1410', bgcard:'#121a15',
+            fg:'#eae6df', fgmuted:'#8a9488',
+            accent:'#d4a641', accentlight:'#e8c36a', accentdark:'#a8802e',
+            green:'#4a9e6e', greendark:'#357a50', sage:'#72b890',
+            brown:'#6a7a5e', bordercol:'#1e2b22', borderlight:'#2a3a30',
+          },
+          fontFamily: { display:['Playfair Display','serif'], body:['DM Sans','sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="font-body">
+  <div class="noise"></div>
+  <canvas id="particles-canvas" style="position:fixed;inset:0;z-index:0;pointer-events:none;"></canvas>
+
+  <nav class="nav-glass fixed top-0 left-0 right-0 z-50 bg-bg/80 border-b border-bordercol">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <a href="#hero" class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-accentdark flex items-center justify-center">
+            <i class="fas fa-horse text-bg text-sm"></i>
+          </div>
+          <span class="font-display font-bold text-lg text-fg">Behavior Activity</span>
+        </a>
+        <div class="hidden lg:flex items-center gap-5 text-sm text-fgmuted">
+          <a href="#objects" class="nav-link hover:text-fg transition-colors">Objects</a>
+          <a href="#structure" class="nav-link hover:text-fg transition-colors">Structure</a>
+          <a href="#essentials" class="nav-link hover:text-fg transition-colors">Essentials</a>
+          <a href="#tools" class="nav-link hover:text-fg transition-colors">Tools</a>
+          <a href="#preparation" class="nav-link hover:text-fg transition-colors">Preparation</a>
+          <a href="#faults" class="nav-link hover:text-fg transition-colors">Faults</a>
+          <a href="#injuries" class="nav-link hover:text-fg transition-colors">Injuries</a>
+          <a href="#shoes" class="nav-link hover:text-fg transition-colors">Shoe Types</a>
+          <a href="#quiz" class="nav-link hover:text-fg transition-colors">Quiz</a>
+        </div>
+        <button id="mobile-toggle" class="lg:hidden text-fgmuted hover:text-fg transition-colors" aria-label="Toggle menu"><i class="fas fa-bars text-lg"></i></button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="lg:hidden hidden bg-bgwarm border-t border-bordercol">
+      <div class="px-4 py-4 flex flex-col gap-3 text-sm text-fgmuted max-h-[70vh] overflow-y-auto">
+        <a href="#objects" class="mobile-link py-2 hover:text-fg transition-colors">Objects</a>
+        <a href="#structure" class="mobile-link py-2 hover:text-fg transition-colors">Structure</a>
+        <a href="#essentials" class="mobile-link py-2 hover:text-fg transition-colors">Essentials</a>
+        <a href="#tools" class="mobile-link py-2 hover:text-fg transition-colors">Tools</a>
+        <a href="#preparation" class="mobile-link py-2 hover:text-fg transition-colors">Preparation</a>
+        <a href="#faults" class="mobile-link py-2 hover:text-fg transition-colors">Faults</a>
+        <a href="#injuries" class="mobile-link py-2 hover:text-fg transition-colors">Injuries</a>
+        <a href="#shoes" class="mobile-link py-2 hover:text-fg transition-colors">Shoe Types</a>
+        <a href="#quiz" class="mobile-link py-2 hover:text-fg transition-colors">Quiz</a>
+      </div>
+    </div>
+  </nav>
+
+  <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <div class="hero-glow w-[500px] h-[500px] bg-accent/5 top-1/4 -left-40" style="position:absolute;"></div>
+    <div class="hero-glow w-[400px] h-[400px] bg-green/5 bottom-1/4 -right-32" style="position:absolute;"></div>
+    <div class="relative z-10 text-center max-w-5xl mx-auto px-4 pt-20">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-bordercol bg-bgcard/60 text-fgmuted text-xs tracking-wider uppercase mb-8 reveal">
+        <i class="fas fa-book-open text-accent text-[10px]"></i>
+        <span>Developed by Ahmed Elrosasy</span>
+      </div>
+      <h1 class="hero-title font-display font-900 text-5xl sm:text-6xl lg:text-8xl leading-[1.05] mb-6">
+        <div class="hero-line"><span style="animation-delay:.15s">The Art &amp; Science</span></div>
+        <div class="hero-line"><span style="animation-delay:.35s" class="text-accent">of Horse Shoeing</span></div>
+      </h1>
+      <p class="text-fgmuted text-lg sm:text-xl max-w-2xl mx-auto mb-10 reveal reveal-d2" style="opacity:0;">A comprehensive guide to hoof anatomy, shoeing principles, tools, techniques, faults, and the full range of therapeutic and working shoes.</p>
+      <div class="flex flex-wrap justify-center gap-4 reveal reveal-d3" style="opacity:0;">
+        <a href="#objects" class="inline-flex items-center gap-2 px-6 py-3 bg-accent text-bg font-semibold rounded-lg hover:bg-accentlight transition-colors"><span>Start Learning</span><i class="fas fa-arrow-down text-sm"></i></a>
+        <a href="#quiz" class="inline-flex items-center gap-2 px-6 py-3 border border-bordercol text-fg rounded-lg hover:border-accent/50 hover:bg-bgcard transition-all"><span>Take the Quiz</span><i class="fas fa-brain text-sm text-fgmuted"></i></a>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 mt-16 reveal reveal-d4" style="opacity:0;">
+        <div class="text-center"><div class="stat-value font-display text-2xl sm:text-3xl font-bold text-accent" data-target="600">0</div><div class="text-fgmuted text-xs mt-1">Horny Laminae</div></div>
+        <div class="text-center"><div class="stat-value font-display text-2xl sm:text-3xl font-bold text-accent" data-target="45">0</div><div class="text-fgmuted text-xs mt-1">Fore Hoof Angle</div></div>
+        <div class="text-center"><div class="stat-value font-display text-2xl sm:text-3xl font-bold text-accent" data-target="12">0</div><div class="text-fgmuted text-xs mt-1">Months Toe Growth</div></div>
+        <div class="text-center"><div class="stat-value font-display text-2xl sm:text-3xl font-bold text-accent" data-target="16">0</div><div class="text-fgmuted text-xs mt-1">Shoe Types Covered</div></div>
+      </div>
+    </div>
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-fgmuted/50 text-xs">
+      <span>Scroll to explore</span>
+      <div class="w-5 h-8 rounded-full border border-fgmuted/30 flex items-start justify-center p-1"><div class="w-1 h-2 bg-accent/60 rounded-full" style="animation:scrollDot 2s ease-in-out infinite;"></div></div>
+    </div>
+  </section>
+
+  <div class="relative py-6 border-y border-bordercol overflow-hidden bg-bgwarm/50">
+    <div class="marquee-track text-fgmuted/30 text-sm tracking-[.2em] uppercase font-medium whitespace-nowrap">
+      <span class="mx-8">Wall</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Sole</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Frog</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Bars</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">White Line</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Coronary Matrix</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Laminar Matrix</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Digital Torus</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Lateral Cartilages</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">3rd Phalanx</span><span class="mx-8 text-accent/20">&#9670;</span>
+      <span class="mx-8">Wall</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Sole</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Frog</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Bars</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">White Line</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Coronary Matrix</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Laminar Matrix</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Digital Torus</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">Lateral Cartilages</span><span class="mx-8 text-accent/20">&#9670;</span><span class="mx-8">3rd Phalanx</span><span class="mx-8 text-accent/20">&#9670;</span>
+    </div>
+  </div>
+
+  <section id="objects" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div class="reveal"><p class="text-accent text-sm tracking-wider uppercase font-medium mb-3">Foundation</p><h2 class="font-display text-3xl sm:text-4xl font-bold mb-6">Principal Objects of Shoeing</h2><p class="text-fgmuted max-w-3xl mb-10">A certain amount of knowledge of the anatomy of the foot is necessary to understand what follows, but a great deal of practice is needed. Every opportunity should be taken to see practical shoeing carried out by good shoeing smiths.</p></div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="info-card reveal reveal-d1 bg-bgcard border border-bordercol rounded-xl p-6"><div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-4"><i class="fas fa-road text-accent"></i></div><h3 class="font-display font-semibold text-lg mb-2">Prevent Excessive Wear</h3><p class="text-fgmuted text-sm leading-relaxed">Prevent the feet from being worn down excessively when working on artificial surfaces such as modern roads.</p></div>
+      <div class="info-card reveal reveal-d2 bg-bgcard border border-bordercol rounded-xl p-6"><div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-4"><i class="fas fa-shield-halved text-accent"></i></div><h3 class="font-display font-semibold text-lg mb-2">Prevent Wall Splitting</h3><p class="text-fgmuted text-sm leading-relaxed">Protect the horn of the wall from splitting, which can lead to more serious hoof conditions and lameness.</p></div>
+      <div class="info-card reveal reveal-d3 bg-bgcard border border-bordercol rounded-xl p-6"><div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-4"><i class="fas fa-shoe-prints text-accent"></i></div><h3 class="font-display font-semibold text-lg mb-2">Prevent Slipping</h3><p class="text-fgmuted text-sm leading-relaxed">Provide adequate grip on various surfaces, especially important for working horses on roads and icy conditions.</p></div>
+      <div class="info-card reveal reveal-d4 bg-bgcard border border-bordercol rounded-xl p-6"><div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-4"><i class="fas fa-stethoscope text-accent"></i></div><h3 class="font-display font-semibold text-lg mb-2">Treat Hoof Affections</h3><p class="text-fgmuted text-sm leading-relaxed">Therapeutic shoeing for the treatment of certain hoof diseases and structural abnormalities.</p></div>
+    </div>
+  </section>
+  <div class="section-divider max-w-6xl mx-auto"></div>
+
+  <section id="structure" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div class="reveal"><p class="text-accent text-sm tracking-wider uppercase font-medium mb-3">Anatomy</p><h2 class="font-display text-3xl sm:text-4xl font-bold mb-4">Structure of the Hoof</h2><p class="text-fgmuted max-w-3xl mb-8">The horny hoof is composed of practically the same material as the horns or claws of other animals — <strong class="text-fg">keratin</strong>. It is made up of the wall, the white line, the sole, and the frog.</p></div>
+    <div class="flex flex-wrap gap-1 mb-8 border-b border-bordercol reveal">
+      <button class="tab-btn active px-5 py-3 text-sm font-medium text-fgmuted hover:text-fg" data-tab="outer">Outer Structure</button>
+      <button class="tab-btn px-5 py-3 text-sm font-medium text-fgmuted hover:text-fg" data-tab="bony">Bony Structure</button>
+      <button class="tab-btn px-5 py-3 text-sm font-medium text-fgmuted hover:text-fg" data-tab="sensitive">Sensitive Structure</button>
+    </div>
+    <div id="tab-outer" class="tab-panel active">
+      <div class="grid lg:grid-cols-5 gap-8">
+        <div class="lg:col-span-3 space-y-6">
+          <div class="highlight-box rounded-r-lg p-5">
+            <h3 class="font-display font-semibold text-xl mb-3 flex items-center gap-2"><span class="w-7 h-7 rounded bg-accent/15 text-accent text-xs flex items-center justify-center font-body font-bold">1</span>The Wall</h3>
+            <p class="text-fgmuted text-sm leading-relaxed mb-3">The wall passes round at the bulbs of the heels and turns forwards and inwards to form the <strong class="text-fg">bars</strong> (pars inflecta), which finally disappear in the sole towards the apex of the frog. The wall forms an angle at each heel called the <strong class="text-fg">"seat of corn"</strong>.</p>
+            <p class="text-fgmuted text-sm leading-relaxed mb-3">The part where the wall bends forward to form the bars is the <strong class="text-fg">"buttress"</strong>. The inner surface carries about <strong class="text-accent">600 horny laminae</strong> which dovetail with the sensitive laminae.</p>
+            <div class="bg-bg/60 rounded-lg p-4 mt-3">
+              <p class="text-xs text-fgmuted mb-2 font-medium text-fg">Growth Timeline</p>
+              <div class="space-y-2">
+                <div class="flex items-center gap-3"><div class="w-32 text-xs text-fgmuted">Toe</div><div class="flex-1 h-2 bg-bordercol rounded-full overflow-hidden"><div class="h-full bg-accent rounded-full" style="width:100%"></div></div><div class="text-xs text-accent font-medium">12 mo</div></div>
+                <div class="flex items-center gap-3"><div class="w-32 text-xs text-fgmuted">Quarters</div><div class="flex-1 h-2 bg-bordercol rounded-full overflow-hidden"><div class="h-full bg-accentlight rounded-full" style="width:58%"></div></div><div class="text-xs text-accentlight font-medium">6–8 mo</div></div>
+                <div class="flex items-center gap-3"><div class="w-32 text-xs text-fgmuted">Heel</div><div class="flex-1 h-2 bg-bordercol rounded-full overflow-hidden"><div class="h-full bg-green rounded-full" style="width:33%"></div></div><div class="text-xs text-green font-medium">3–5 mo</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="highlight-box rounded-r-lg p-5">
+            <h3 class="font-display font-semibold text-xl mb-3 flex items-center gap-2"><span class="w-7 h-7 rounded bg-accent/15 text-accent text-xs flex items-center justify-center font-body font-bold">2</span>The Sole</h3>
+            <p class="text-fgmuted text-sm leading-relaxed mb-3">In well-shaped feet, concave — slightly in fore feet, more so in hind (hind shoes not "seated"). Flat soles often seen in old horses and chronic laminitis sufferers. When exaggerated (convex): <strong class="text-fg">"dropped soles"</strong>.</p>
+            <p class="text-fgmuted text-sm leading-relaxed">The outer border is separated from the wall by the <strong class="text-fg">white line</strong> — on the inner side of which nails should not be driven.</p>
+          </div>
+          <div class="highlight-box rounded-r-lg p-5">
+            <h3 class="font-display font-semibold text-xl mb-3 flex items-center gap-2"><span class="w-7 h-7 rounded bg-accent/15 text-accent text-xs flex items-center justify-center font-body font-bold">3</span>The Frog</h3>
+            <p class="text-fgmuted text-sm leading-relaxed mb-3">Nature's <strong class="text-accent">anti-concussion and anti-slipping device</strong>. Projects below the sole level. Should always contact the ground — <strong class="text-fg">"frog pressure"</strong>. Acts as a pump to prevent blood stasis.</p>
+            <p class="text-fgmuted text-sm leading-relaxed">The <strong class="text-fg">"cleft of the frog"</strong> runs along its middle. The middle cleft corresponds to the <strong class="text-fg">"frog-stay"</strong> (spine of the cuneus) on its upper surface.</p>
+          </div>
+          <div class="bg-bgcard border border-bordercol rounded-xl p-5">
+            <h4 class="font-display font-semibold mb-3">Hoof Angles</h4>
+            <div class="flex flex-wrap gap-6">
+              <div class="flex items-center gap-3"><div class="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center font-display font-bold text-accent text-lg">45°</div><div class="text-sm"><span class="text-fg font-medium">Fore hoof</span><br><span class="text-fgmuted text-xs">at the toe with the ground</span></div></div>
+              <div class="flex items-center gap-3"><div class="w-12 h-12 rounded-lg bg-green/10 flex items-center justify-center font-display font-bold text-green text-lg">55°</div><div class="text-sm"><span class="text-fg font-medium">Hind hoof</span><br><span class="text-fgmuted text-xs">at the toe with the ground</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-2 flex items-center justify-center">
+          <div class="sticky top-24 w-full max-w-xs">
+            <svg viewBox="0 0 300 360" class="w-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path class="hoof-part" d="M150 20 C80 20 40 80 35 150 C30 220 45 280 70 310 L100 330 L200 330 L230 310 C255 280 270 220 265 150 C260 80 220 20 150 20Z" fill="rgba(212,166,65,0.06)" stroke="#2a3a30" stroke-width="2"/>
+              <text x="252" y="140" fill="#8a9488" font-size="11" font-family="DM Sans">Wall</text><line x1="248" y1="137" x2="220" y2="120" stroke="#2a3a30" stroke-width="1" stroke-dasharray="3"/>
+              <path class="hoof-part" d="M80 260 C80 240 110 230 150 228 C190 230 220 240 220 260 C220 290 200 310 150 315 C100 310 80 290 80 260Z" fill="rgba(74,158,110,0.08)" stroke="#357a50" stroke-width="1.5"/>
+              <text x="240" y="275" fill="#4a9e6e" font-size="11" font-family="DM Sans">Sole</text><line x1="236" y1="272" x2="215" y2="268" stroke="#357a50" stroke-width="1" stroke-dasharray="3"/>
+              <path class="hoof-part" d="M130 310 L140 270 L150 255 L160 270 L170 310 Z" fill="rgba(212,166,65,0.12)" stroke="#d4a641" stroke-width="1.5"/>
+              <text x="150" y="345" fill="#d4a641" font-size="11" font-family="DM Sans" text-anchor="middle">Frog</text>
+              <line x1="150" y1="258" x2="150" y2="310" stroke="#d4a641" stroke-width="0.8" stroke-dasharray="2"/>
+              <path class="hoof-part" d="M100 310 L115 290 L130 310" fill="none" stroke="#8a9488" stroke-width="1.5"/>
+              <path class="hoof-part" d="M200 310 L185 290 L170 310" fill="none" stroke="#8a9488" stroke-width="1.5"/>
+              <text x="60" y="318" fill="#8a9488" font-size="10" font-family="DM Sans">Bar</text><text x="208" y="318" fill="#8a9488" font-size="10" font-family="DM Sans">Bar</text>
+              <path d="M75 258 C75 238 108 226 150 224 C192 226 225 238 225 258" fill="none" stroke="#e8c36a" stroke-width="1" stroke-dasharray="4" opacity="0.6"/>
+              <text x="20" y="240" fill="#e8c36a" font-size="9" font-family="DM Sans" opacity="0.8">White</text><text x="20" y="252" fill="#e8c36a" font-size="9" font-family="DM Sans" opacity="0.8">Line</text>
+              <circle cx="82" cy="295" r="4" fill="none" stroke="#d4a641" stroke-width="1.2"/><circle cx="218" cy="295" r="4" fill="none" stroke="#d4a641" stroke-width="1.2"/>
+              <text x="30" y="298" fill="#d4a641" font-size="9" font-family="DM Sans">Buttress</text>
+              <circle cx="95" cy="312" r="3" fill="#d4a641" opacity="0.5"/><circle cx="205" cy="312" r="3" fill="#d4a641" opacity="0.5"/>
+              <path d="M60 55 C80 35 120 25 150 24 C180 25 220 35 240 55" fill="none" stroke="#e8c36a" stroke-width="1.5" stroke-dasharray="5,3"/>
+              <text x="150" y="12" fill="#e8c36a" font-size="10" font-family="DM Sans" text-anchor="middle">Coronary Band</text>
+              <text x="150" y="55" fill="#eae6df" font-size="10" font-family="DM Sans" text-anchor="middle" opacity="0.5">Toe</text>
+              <text x="45" y="180" fill="#eae6df" font-size="9" font-family="DM Sans" opacity="0.4">Quarter</text><text x="233" y="180" fill="#eae6df" font-size="9" font-family="DM Sans" opacity="0.4">Quarter</text>
+              <text x="60" y="340" fill="#eae6df" font-size="9" font-family="DM Sans" opacity="0.4">Heel</text><text x="220" y="340" fill="#eae6df" font-size="9" font-family="DM Sans" opacity="0.4">Heel</text>
+            </svg>
+            <p class="text-center text-fgmuted text-xs mt-2">Hover over regions to highlight</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-bony" class="tab-panel">
+      <div class="grid lg:grid-cols-2 gap-8">
+        <div class="space-y-5">
+          <p class="text-fgmuted leading-relaxed">Inside the wall are the <strong class="text-fg">3rd phalanx</strong>, distal part of the <strong class="text-fg">2nd phalanx</strong> and the <strong class="text-fg">distal sesamoid (navicular bone)</strong>.</p>
+          <div class="bg-bgcard border border-bordercol rounded-xl p-5"><h4 class="font-display font-semibold mb-3 text-accent">Lateral Cartilages</h4><p class="text-fgmuted text-sm leading-relaxed">Two roughly quadrilateral plates from the angles of the 3rd phalanx. <strong class="text-fg">Absorb shock</strong> and preserve elasticity. May ossify ("sidebone") — normal in old horses to some extent.</p></div>
+          <div class="bg-bgcard border border-bordercol rounded-xl p-5"><h4 class="font-display font-semibold mb-3 text-accent">Digital Torus (Plantar Cushion)</h4><p class="text-fgmuted text-sm leading-relaxed">Between lateral cartilages, behind the 3rd phalanx, forming the bulbs of the heel. Extremely resilient, dense, fibrous tissue — one of the <strong class="text-fg">chief shock-absorbers</strong>.</p></div>
+        </div>
+        <div class="bg-bgcard border border-bordercol rounded-xl p-6">
+          <h4 class="font-display font-semibold mb-4">Shock Absorption Mechanism</h4>
+          <div class="space-y-4">
+            <div class="flex gap-3"><div class="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-accent text-xs font-bold">1</span></div><p class="text-fgmuted text-sm leading-relaxed">Heels and frog are the <strong class="text-fg">first parts to touch the ground</strong>.</p></div>
+            <div class="flex gap-3"><div class="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-accent text-xs font-bold">2</span></div><p class="text-fgmuted text-sm leading-relaxed">Digital torus is forced to <strong class="text-fg">expand backwards and sideways</strong>.</p></div>
+            <div class="flex gap-3"><div class="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-accent text-xs font-bold">3</span></div><p class="text-fgmuted text-sm leading-relaxed">Forces lateral cartilages outward, pressing out the <strong class="text-fg">horny wall at the heels</strong>.</p></div>
+            <div class="flex gap-3"><div class="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-accent text-xs font-bold">4</span></div><p class="text-fgmuted text-sm leading-relaxed">Expansion varies from <strong class="text-accent">1/14" to 1/8"</strong> — small but vital. Encouraged by keeping the frog well developed.</p></div>
+          </div>
+          <div class="highlight-box rounded-r-lg p-4 mt-5"><p class="text-sm text-fgmuted"><i class="fas fa-triangle-exclamation text-accent mr-2"></i>This expansion should be encouraged by keeping the frog well developed and in contact with the ground at all times.</p></div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-sensitive" class="tab-panel">
+      <p class="text-fgmuted mb-8 leading-relaxed">The matrices (pododerm) are continuous, well supplied with blood-vessels and nerves. Collectively known as the <strong class="text-accent">"quick"</strong> of the foot.</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5"><div class="flex items-center gap-3 mb-3"><div class="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center"><span class="text-accent text-xs font-bold">1</span></div><h4 class="font-display font-semibold">Marginal Matrix</h4></div><p class="text-fgmuted text-sm leading-relaxed">Nourishes the <strong class="text-fg">periople</strong> — hard, varnish-like horn preventing undue evaporation and splitting.</p></div>
+        <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5"><div class="flex items-center gap-3 mb-3"><div class="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center"><span class="text-accent text-xs font-bold">2</span></div><h4 class="font-display font-semibold">Coronary Matrix</h4></div><p class="text-fgmuted text-sm leading-relaxed">Around the coronet. Nourishes and produces the <strong class="text-fg">horn of the wall</strong>. Surface covered with large papillae.</p></div>
+        <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5"><div class="flex items-center gap-3 mb-3"><div class="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center"><span class="text-accent text-xs font-bold">3</span></div><h4 class="font-display font-semibold">Laminar Matrix</h4></div><p class="text-fgmuted text-sm leading-relaxed">Running down inside the wall, covering the 3rd phalanx. Provided with <strong class="text-fg">sensitive laminae</strong> interdigitating with horny laminae.</p></div>
+        <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5"><div class="flex items-center gap-3 mb-3"><div class="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center"><span class="text-accent text-xs font-bold">4</span></div><h4 class="font-display font-semibold">Cuneate Matrix</h4></div><p class="text-fgmuted text-sm leading-relaxed">Covers the lower surface of the digital torus. Nourishes the <strong class="text-fg">horny frog</strong> (sensitive frog).</p></div>
+        <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5 sm:col-span-2 lg:col-span-2"><div class="flex items-center gap-3 mb-3"><div class="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center"><span class="text-accent text-xs font-bold">5</span></div><h4 class="font-display font-semibold">Solar Matrix</h4></div><p class="text-fgmuted text-sm leading-relaxed">Below the 3rd phalanx. Nourishes the <strong class="text-fg">sole of the hoof</strong>. Well supplied with blood-vessels and nerves.</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-divider max-w-6xl mx-auto"></div>
+
+  <section id="essentials" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div class="reveal"><p class="text-accent text-sm tracking-wider uppercase font-medium mb-3">Standards</p><h2 class="font-display text-3xl sm:text-4xl font-bold mb-10">Essentials of a Well-Shod Foot</h2></div>
+    <div class="space-y-4">
+      <div class="accordion-item reveal reveal-d1"><button class="accordion-trigger w-full flex items-start gap-4 p-5 bg-bgcard border border-bordercol rounded-xl text-left hover:border-borderlight transition-colors" aria-expanded="false"><span class="w-8 h-8 rounded-lg bg-accent text-bg text-sm font-bold flex items-center justify-center flex-shrink-0 mt-0.5 font-body">1</span><div class="flex-1"><h3 class="font-display font-semibold text-lg">Level Bearing Surfaces</h3><p class="text-fgmuted text-sm mt-1">The bearing surfaces of shoe and foot should be level.</p></div><i class="fas fa-plus accordion-icon text-fgmuted mt-1 flex-shrink-0"></i></button><div class="accordion-body px-5"><div class="pb-5 pl-12 text-fgmuted text-sm leading-relaxed">Consists of the lower edge of the wall, including a small part of each of the bars, the white line, and a small margin of the sole.</div></div></div>
+      <div class="accordion-item reveal reveal-d2"><button class="accordion-trigger w-full flex items-start gap-4 p-5 bg-bgcard border border-bordercol rounded-xl text-left hover:border-borderlight transition-colors" aria-expanded="false"><span class="w-8 h-8 rounded-lg bg-accent text-bg text-sm font-bold flex items-center justify-center flex-shrink-0 mt-0.5 font-body">2</span><div class="flex-1"><h3 class="font-display font-semibold text-lg">Proper Angle Preserved</h3><p class="text-fgmuted text-sm mt-1">Each side level when viewed from before and behind.</p></div><i class="fas fa-plus accordion-icon text-fgmuted mt-1 flex-shrink-0"></i></button><div class="accordion-body px-5"><div class="pb-5 pl-12 text-fgmuted text-sm leading-relaxed">Approximately 45° for fore hoof, 55° for hind hoof at the toe. Each side level for even weight distribution.</div></div></div>
+      <div class="accordion-item reveal reveal-d3"><button class="accordion-trigger w-full flex items-start gap-4 p-5 bg-bgcard border border-bordercol rounded-xl text-left hover:border-borderlight transition-colors" aria-expanded="false"><span class="w-8 h-8 rounded-lg bg-accent text-bg text-sm font-bold flex items-center justify-center flex-shrink-0 mt-0.5 font-body">3</span><div class="flex-1"><h3 class="font-display font-semibold text-lg">Shoe Follows the Wall</h3><p class="text-fgmuted text-sm mt-1">Neither "wide" nor "close" unless for special reasons.</p></div><i class="fas fa-plus accordion-icon text-fgmuted mt-1 flex-shrink-0"></i></button><div class="accordion-body px-5"><div class="pb-5 pl-12 text-fgmuted text-sm leading-relaxed">Outer circumference should follow the wall closely, without being "wide" or "close" unless for special therapeutic or working reasons.</div></div></div>
+      <div class="accordion-item reveal reveal-d4"><button class="accordion-trigger w-full flex items-start gap-4 p-5 bg-bgcard border border-bordercol rounded-xl text-left hover:border-borderlight transition-colors" aria-expanded="false"><span class="w-8 h-8 rounded-lg bg-accent text-bg text-sm font-bold flex items-center justify-center flex-shrink-0 mt-0.5 font-body">4</span><div class="flex-1"><h3 class="font-display font-semibold text-lg">As Light As Possible</h3><p class="text-fgmuted text-sm mt-1">Consistent with withstanding wear for a month.</p></div><i class="fas fa-plus accordion-icon text-fgmuted mt-1 flex-shrink-0"></i></button><div class="accordion-body px-5"><div class="pb-5 pl-12 text-fgmuted text-sm leading-relaxed"><strong class="text-fg">No shoe should remain on for more than a month.</strong> If not worn out, may be "removed" — taken off and put on again after foot reduction.</div></div></div>
+      <div class="accordion-item reveal"><button class="accordion-trigger w-full flex items-start gap-4 p-5 bg-bgcard border border-bordercol rounded-xl text-left hover:border-borderlight transition-colors" aria-expanded="false"><span class="w-8 h-8 rounded-lg bg-accent text-bg text-sm font-bold flex items-center justify-center flex-shrink-0 mt-0.5 font-body">5</span><div class="flex-1"><h3 class="font-display font-semibold text-lg">Minimum Necessary Nails</h3><p class="text-fgmuted text-sm mt-1">Points should emerge at correct distances up the wall.</p></div><i class="fas fa-plus accordion-icon text-fgmuted mt-1 flex-shrink-0"></i></button><div class="accordion-body px-5"><div class="pb-5 pl-12 text-fgmuted text-sm leading-relaxed">Minimum nails used, points at correct distances. The stump after wrenching off is the <strong class="text-fg">"clench"</strong> when beaten down to a small hook.</div></div></div>
+      <div class="accordion-item reveal"><button class="accordion-trigger w-full flex items-start gap-4 p-5 bg-bgcard border border-bordercol rounded-xl text-left hover:border-borderlight transition-colors" aria-expanded="false"><span class="w-8 h-8 rounded-lg bg-accent text-bg text-sm font-bold flex items-center justify-center flex-shrink-0 mt-0.5 font-body">6</span><div class="flex-1"><h3 class="font-display font-semibold text-lg">Outer Wall Untouched</h3><p class="text-fgmuted text-sm mt-1">Except for clips and clench beds.</p></div><i class="fas fa-plus accordion-icon text-fgmuted mt-1 flex-shrink-0"></i></button><div class="accordion-body px-5"><div class="pb-5 pl-12 text-fgmuted text-sm leading-relaxed">Outer surface left untouched except for removing horn for clip reception and making "beds" for clenches.</div></div></div>
+      <div class="accordion-item reveal"><button class="accordion-trigger w-full flex items-start gap-4 p-5 bg-bgcard border border-bordercol rounded-xl text-left hover:border-borderlight transition-colors" aria-expanded="false"><span class="w-8 h-8 rounded-lg bg-accent text-bg text-sm font-bold flex items-center justify-center flex-shrink-0 mt-0.5 font-body">7</span><div class="flex-1"><h3 class="font-display font-semibold text-lg">Do Not Pare Frog, Sole or Bars</h3><p class="text-fgmuted text-sm mt-1">Frog should touch the ground when bearing weight.</p></div><i class="fas fa-plus accordion-icon text-fgmuted mt-1 flex-shrink-0"></i></button><div class="accordion-body px-5"><div class="pb-5 pl-12 text-fgmuted text-sm leading-relaxed">Neither frog, sole nor bars should be pared. Frog touches ground when weight is taken and will spontaneously wear by friction, maintaining frog pressure and blood pumping.</div></div></div>
+    </div>
+  </section>
+  <div class="section-divider max-w-6xl mx-auto"></div>
+
+  <section id="tools" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div class="reveal"><p class="text-accent text-sm tracking-wider uppercase font-medium mb-3">Equipment</p><h2 class="font-display text-3xl sm:text-4xl font-bold mb-4">Tools Required</h2><p class="text-fgmuted max-w-3xl mb-10">Each instrument has a specific and essential role in the preparation and shoeing process.</p></div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d1"><div class="tool-icon w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-3 text-fgmuted"><i class="fas fa-ruler-combined"></i></div><h3 class="font-display font-semibold mb-2">Three-quarter Rasp</h3><p class="text-fgmuted text-sm leading-relaxed">Four surfaces — three rasp, one file. For lowering wall, levelling bearing surface, finishing shoe, making clench beds.</p></div>
+      <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d2"><div class="tool-icon w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-3 text-fgmuted"><i class="fas fa-cut"></i></div><h3 class="font-display font-semibold mb-2">Drawing Knife</h3><p class="text-fgmuted text-sm leading-relaxed">Curved blade, horn handle. Lowers wall, removes loose flakes, presses shoe during hot fitting, removes horn for clips.</p></div>
+      <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d3"><div class="tool-icon w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-3 text-fgmuted"><i class="fas fa-magnifying-glass"></i></div><h3 class="font-display font-semibold mb-2">Searching Knife</h3><p class="text-fgmuted text-sm leading-relaxed">Cleaning sole and frog from dirt and stones before examination.</p></div>
+      <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d1"><div class="tool-icon w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-3 text-fgmuted"><i class="fas fa-screwdriver"></i></div><h3 class="font-display font-semibold mb-2">Toeing Knife</h3><p class="text-fgmuted text-sm leading-relaxed">Cuts overgrown wall on older horses. Driven through horn with driving hammer. Also removes horn under clips.</p></div>
+      <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d2"><div class="tool-icon w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-3 text-fgmuted"><i class="fas fa-scissors"></i></div><h3 class="font-display font-semibold mb-2">Hoof Cutters</h3><p class="text-fgmuted text-sm leading-relaxed">One sharp, one blunt jaw. Sharp edge to inside of wall. For trimming young horses and unbroken colts.</p></div>
+      <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d3"><div class="tool-icon w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-3 text-fgmuted"><i class="fas fa-hammer"></i></div><h3 class="font-display font-semibold mb-2">Driving Hammer</h3><p class="text-fgmuted text-sm leading-relaxed">For nailing on shoe. Two claws/lugs for twisting off nail points or withdrawing wrongly driven nails.</p></div>
+      <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d1"><div class="tool-icon w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-3 text-fgmuted"><i class="fas fa-hand-back-fist"></i></div><h3 class="font-display font-semibold mb-2">Pincer</h3><p class="text-fgmuted text-sm leading-relaxed">Raises branches, withdraws nails when removing shoe. Also for drawing and tightening clenches.</p></div>
+      <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d2"><div class="tool-icon w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-3 text-fgmuted"><i class="fas fa-wrench"></i></div><h3 class="font-display font-semibold mb-2">Buffer</h3><p class="text-fgmuted text-sm leading-relaxed">Chisel end for cutting/knocking up clenches. Point for punching out broken nails or loosening nail heads.</p></div>
+      <div class="info-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d3"><div class="tool-icon w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-3 text-fgmuted"><i class="fas fa-hand-point-up"></i></div><h3 class="font-display font-semibold mb-2">Hoof Tester</h3><p class="text-fgmuted text-sm leading-relaxed">Tests hoof after preparation and before shoe application to identify sensitive or tender areas.</p></div>
+    </div>
+  </section>
+  <div class="section-divider max-w-6xl mx-auto"></div>
+
+  <section class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div class="reveal"><p class="text-accent text-sm tracking-wider uppercase font-medium mb-3">Materials</p><h2 class="font-display text-3xl sm:text-4xl font-bold mb-10">Materials Used in Shoeing</h2></div>
+    <div class="grid md:grid-cols-2 gap-8">
+      <div class="reveal"><h3 class="font-display font-semibold text-xl mb-4">Horseshoes</h3><p class="text-fgmuted leading-relaxed mb-4">Made by hand or machinery from <strong class="text-fg">wrought iron</strong>, <strong class="text-fg">mild steel bar</strong>, or <strong class="text-fg">duralumin</strong> for racing plates.</p><h3 class="font-display font-semibold text-xl mb-4 mt-6">Nails</h3><p class="text-fgmuted leading-relaxed mb-4">Must be stiff enough to drive without buckling, yet ductile enough to prevent snapping. Numbered 2–16 — the size number equals the weight in lbs of 1000 nails of that size.</p><p class="text-fgmuted leading-relaxed">Consists of <strong class="text-fg">head, neck, shank, and point</strong>. Front is flat from head to point. Inner side of point is beveled to exit the wall.</p></div>
+      <div class="reveal reveal-d2"><div class="bg-bgcard border border-bordercol rounded-xl p-6 h-full flex flex-col justify-center"><h4 class="font-display font-semibold mb-4">Nail Anatomy</h4><div class="space-y-3"><div class="flex items-center gap-3 p-3 bg-bg/60 rounded-lg"><div class="w-3 h-3 rounded-full bg-accent flex-shrink-0"></div><span class="text-sm"><strong class="text-fg">Head</strong> <span class="text-fgmuted">— sits in the fuller of the shoe</span></span></div><div class="flex items-center gap-3 p-3 bg-bg/60 rounded-lg"><div class="w-3 h-3 rounded-full bg-accentlight flex-shrink-0"></div><span class="text-sm"><strong class="text-fg">Neck</strong> <span class="text-fgmuted">— connects head to shank</span></span></div><div class="flex items-center gap-3 p-3 bg-bg/60 rounded-lg"><div class="w-3 h-3 rounded-full bg-green flex-shrink-0"></div><span class="text-sm"><strong class="text-fg">Shank</strong> <span class="text-fgmuted">— passes through the wall</span></span></div><div class="flex items-center gap-3 p-3 bg-bg/60 rounded-lg"><div class="w-3 h-3 rounded-full bg-brown flex-shrink-0"></div><span class="text-sm"><strong class="text-fg">Point</strong> <span class="text-fgmuted">— inner side beveled to exit wall</span></span></div></div><div class="mt-5 p-3 border border-red-900/30 bg-red-950/20 rounded-lg"><p class="text-sm text-red-300/80"><i class="fas fa-triangle-exclamation mr-2"></i>If driven the wrong way, a nail is very likely to injure the sensitive laminae.</p></div></div></div>
+    </div>
+  </section>
+  <div class="section-divider max-w-6xl mx-auto"></div>
+
+  <section id="preparation" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div class="reveal"><p class="text-accent text-sm tracking-wider uppercase font-medium mb-3">Technique</p><h2 class="font-display text-3xl sm:text-4xl font-bold mb-4">Preparing the Foot</h2><p class="text-fgmuted max-w-3xl mb-10">Just as important as making the shoe correctly. Both foot and shoe must fit each other.</p></div>
+    <div class="grid lg:grid-cols-2 gap-8">
+      <div class="space-y-5 reveal">
+        <h3 class="font-display font-semibold text-xl mb-2">Removing the Old Shoe</h3>
+        <div class="space-y-3">
+          <div class="flex gap-3 items-start"><div class="w-6 h-6 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-accent text-[10px] font-bold">1</span></div><p class="text-fgmuted text-sm leading-relaxed">Take the fore foot between the knees</p></div>
+          <div class="flex gap-3 items-start"><div class="w-6 h-6 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-accent text-[10px] font-bold">2</span></div><p class="text-fgmuted text-sm leading-relaxed">Knock up clenches with pincers — <strong class="text-fg">do not twist the shoe</strong></p></div>
+          <div class="flex gap-3 items-start"><div class="w-6 h-6 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-accent text-[10px] font-bold">3</span></div><p class="text-fgmuted text-sm leading-relaxed">Knock down raised shoe with closed pincers</p></div>
+          <div class="flex gap-3 items-start"><div class="w-6 h-6 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-accent text-[10px] font-bold">4</span></div><p class="text-fgmuted text-sm leading-relaxed">Draw out each nail and remove the shoe</p></div>
+        </div>
+        <h3 class="font-display font-semibold text-xl mb-2 mt-6">Cleaning &amp; Trimming</h3>
+        <div class="space-y-3">
+          <div class="flex gap-3 items-start"><div class="w-6 h-6 rounded-full bg-green/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-green text-[10px] font-bold">1</span></div><p class="text-fgmuted text-sm leading-relaxed">Clean sole and clefts of frog with drawing and searching knives</p></div>
+          <div class="flex gap-3 items-start"><div class="w-6 h-6 rounded-full bg-green/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-green text-[10px] font-bold">2</span></div><p class="text-fgmuted text-sm leading-relaxed">Remove nail stumps with buffer and pincers</p></div>
+          <div class="flex gap-3 items-start"><div class="w-6 h-6 rounded-full bg-green/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-green text-[10px] font-bold">3</span></div><p class="text-fgmuted text-sm leading-relaxed">Cut off loose chips from lower outside edge</p></div>
+          <div class="flex gap-3 items-start"><div class="w-6 h-6 rounded-full bg-green/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-green text-[10px] font-bold">4</span></div><p class="text-fgmuted text-sm leading-relaxed">If overgrown half inch+, use toeing knife; otherwise drawing knife and rasp only</p></div>
+        </div>
+      </div>
+      <div class="reveal reveal-d2">
+        <div class="bg-bgcard border border-bordercol rounded-xl p-6"><h4 class="font-display font-semibold mb-4">Verification Checklist</h4><div class="space-y-3">
+          <label class="flex items-start gap-3 p-3 bg-bg/60 rounded-lg cursor-pointer hover:bg-bg/80 transition-colors group"><input type="checkbox" class="mt-1 accent-[#d4a641] w-4 h-4"><span class="text-sm text-fgmuted group-hover:text-fg transition-colors">Frog touching the ground</span></label>
+          <label class="flex items-start gap-3 p-3 bg-bg/60 rounded-lg cursor-pointer hover:bg-bg/80 transition-colors group"><input type="checkbox" class="mt-1 accent-[#d4a641] w-4 h-4"><span class="text-sm text-fgmuted group-hover:text-fg transition-colors">Heels of equal height</span></label>
+          <label class="flex items-start gap-3 p-3 bg-bg/60 rounded-lg cursor-pointer hover:bg-bg/80 transition-colors group"><input type="checkbox" class="mt-1 accent-[#d4a641] w-4 h-4"><span class="text-sm text-fgmuted group-hover:text-fg transition-colors">Bearing surface level all round</span></label>
+          <label class="flex items-start gap-3 p-3 bg-bg/60 rounded-lg cursor-pointer hover:bg-bg/80 transition-colors group"><input type="checkbox" class="mt-1 accent-[#d4a641] w-4 h-4"><span class="text-sm text-fgmuted group-hover:text-fg transition-colors">Each side level from front and behind</span></label>
+          <label class="flex items-start gap-3 p-3 bg-bg/60 rounded-lg cursor-pointer hover:bg-bg/80 transition-colors group"><input type="checkbox" class="mt-1 accent-[#d4a641] w-4 h-4"><span class="text-sm text-fgmuted group-hover:text-fg transition-colors">All nail stumps removed</span></label>
+          <label class="flex items-start gap-3 p-3 bg-bg/60 rounded-lg cursor-pointer hover:bg-bg/80 transition-colors group"><input type="checkbox" class="mt-1 accent-[#d4a641] w-4 h-4"><span class="text-sm text-fgmuted group-hover:text-fg transition-colors">No loose or ragged horn remaining</span></label>
+        </div></div>
+        <div class="bg-red-950/20 border border-red-900/30 rounded-xl p-5 mt-5"><h4 class="font-display font-semibold text-red-300/90 mb-3"><i class="fas fa-ban mr-2"></i>Outer Surface — Never Rasped Except:</h4><ol class="text-sm text-red-300/70 space-y-1 list-decimal list-inside"><li>Clench and clip beds</li><li>Certain cases of brushing</li><li>Very occasionally "dumping" long toes</li></ol><p class="text-sm text-red-300/60 mt-3">Indiscriminate rasping removes periople, causing <strong class="text-red-300/80">brittle, splitting feet</strong>.</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-divider max-w-6xl mx-auto"></div>
+
+  <section id="faults" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div class="reveal"><p class="text-accent text-sm tracking-wider uppercase font-medium mb-3">Avoidance</p><h2 class="font-display text-3xl sm:text-4xl font-bold mb-4">Shoeing Faults</h2><p class="text-fgmuted max-w-3xl mb-10">Common malpractices that cause serious harm and lameness.</p></div>
+    <div class="space-y-4">
+      <div class="fault-card border border-bordercol rounded-xl p-5 reveal"><div class="flex items-start gap-4"><div class="w-10 h-10 rounded-lg bg-red-950/40 flex items-center justify-center flex-shrink-0"><i class="fas fa-xmark text-red-400/70"></i></div><div><h3 class="font-display font-semibold text-lg mb-2">Easing / Springing the Heels</h3><p class="text-fgmuted text-sm leading-relaxed">Leaving space between wall and shoe at heels. <strong class="text-red-300/80">Bad practice</strong> — destroys bearing horn and increases concussion.</p></div></div></div>
+      <div class="fault-card border border-bordercol rounded-xl p-5 reveal"><div class="flex items-start gap-4"><div class="w-10 h-10 rounded-lg bg-red-950/40 flex items-center justify-center flex-shrink-0"><i class="fas fa-xmark text-red-400/70"></i></div><div><h3 class="font-display font-semibold text-lg mb-2">Opening the Heels</h3><p class="text-fgmuted text-sm leading-relaxed">Cutting away the bars. <strong class="text-red-300/80">Never permitted</strong>. Leads to shrinkage, atrophy, and has ruined many horses' feet.</p></div></div></div>
+      <div class="fault-card border border-bordercol rounded-xl p-5 reveal"><div class="flex items-start gap-4"><div class="w-10 h-10 rounded-lg bg-red-950/40 flex items-center justify-center flex-shrink-0"><i class="fas fa-xmark text-red-400/70"></i></div><div><h3 class="font-display font-semibold text-lg mb-2">Uneven Bearing Surface</h3><p class="text-fgmuted text-sm leading-relaxed">Careless use of rasp, toeing knife, or cutters. One side lowered more than the other.</p></div></div></div>
+      <div class="fault-card border border-bordercol rounded-xl p-5 reveal"><div class="flex items-start gap-4"><div class="w-10 h-10 rounded-lg bg-red-950/40 flex items-center justify-center flex-shrink-0"><i class="fas fa-xmark text-red-400/70"></i></div><div><h3 class="font-display font-semibold text-lg mb-2">Paring Away the Sole</h3><p class="text-fgmuted text-sm leading-relaxed">Formerly thought correct. Pared sole becomes brittle and dry. <strong class="text-red-300/80">Now recognized as harmful.</strong></p></div></div></div>
+      <div class="fault-card border border-bordercol rounded-xl p-5 reveal"><div class="flex items-start gap-4"><div class="w-10 h-10 rounded-lg bg-red-950/40 flex items-center justify-center flex-shrink-0"><i class="fas fa-xmark text-red-400/70"></i></div><div><h3 class="font-display font-semibold text-lg mb-2">Rasping Outside of Wall</h3><p class="text-fgmuted text-sm leading-relaxed">Removes periople, increases evaporation, hardens deeper layers. Wall loses toughness, becomes brittle.</p></div></div></div>
+      <div class="fault-card border border-bordercol rounded-xl p-5 reveal"><div class="flex items-start gap-4"><div class="w-10 h-10 rounded-lg bg-red-950/40 flex items-center justify-center flex-shrink-0"><i class="fas fa-xmark text-red-400/70"></i></div><div><h3 class="font-display font-semibold text-lg mb-2">Paring the Frog</h3><p class="text-fgmuted text-sm leading-relaxed">Causes shrivelled, "thrushy" frogs that cannot absorb concussion or prevent slipping. Only remove loose/ragged portions.</p></div></div></div>
+      <div class="fault-card border border-bordercol rounded-xl p-5 reveal"><div class="flex items-start gap-4"><div class="w-10 h-10 rounded-lg bg-red-950/40 flex items-center justify-center flex-shrink-0"><i class="fas fa-xmark text-red-400/70"></i></div><div><h3 class="font-display font-semibold text-lg mb-2">Over-reduction of the Wall</h3><p class="text-fgmuted text-sm leading-relaxed">Better too much horn than too little. <strong class="text-fg">Too long toe</strong> → stumbling. <strong class="text-fg">Too low heels</strong> → back tendon strain. <strong class="text-fg">Heels too high</strong> → contracted tendons, wasted frog.</p></div></div></div>
+    </div>
+  </section>
+  <div class="section-divider max-w-6xl mx-auto"></div>
+
+  <section id="injuries" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div class="reveal"><p class="text-accent text-sm tracking-wider uppercase font-medium mb-3">Pathology</p><h2 class="font-display text-3xl sm:text-4xl font-bold mb-10">Injuries in Shoeing</h2></div>
+    <div class="grid lg:grid-cols-3 gap-6">
+      <div class="bg-bgcard border border-bordercol rounded-xl p-6 reveal reveal-d1"><div class="w-10 h-10 rounded-lg bg-red-950/40 flex items-center justify-center mb-4"><i class="fas fa-thumbtack text-red-400/70"></i></div><h3 class="font-display font-semibold text-xl mb-4">Nail Injuries</h3><div class="space-y-4"><div><h4 class="font-medium text-sm text-fg mb-1">Pricks</h4><p class="text-fgmuted text-xs leading-relaxed">Wounds from nails driven into sensitive structures.</p></div><div><h4 class="font-medium text-sm text-fg mb-1">Presses / Nail-Binds</h4><p class="text-fgmuted text-xs leading-relaxed">Nails driven so close they bruise or press upon sensitive structures.</p></div><div><h4 class="font-medium text-sm text-fg mb-1">Drawn Nail</h4><p class="text-fgmuted text-xs leading-relaxed">Misdirected nail withdrawn after pricking. May cause pus if infection carried in.</p></div></div></div>
+      <div class="bg-bgcard border border-bordercol rounded-xl p-6 reveal reveal-d2"><div class="w-10 h-10 rounded-lg bg-red-950/40 flex items-center justify-center mb-4"><i class="fas fa-grip text-red-400/70"></i></div><h3 class="font-display font-semibold text-xl mb-4">Clip Injuries</h3><p class="text-fgmuted text-sm leading-relaxed mb-3">Badly drawn clip not easily laid flat. Hammering excessively causes <strong class="text-red-300/80">pressure on sensitive laminae</strong> → lameness.</p><div class="bg-bg/60 rounded-lg p-3 text-xs text-fgmuted"><strong class="text-fg">Specs:</strong> Height = breadth of web. Base breadth similar. Free edge rounded, not sharp.</div></div>
+      <div class="bg-bgcard border border-bordercol rounded-xl p-6 reveal reveal-d3"><div class="w-10 h-10 rounded-lg bg-red-950/40 flex items-center justify-center mb-4"><i class="fas fa-shoe-prints text-red-400/70"></i></div><h3 class="font-display font-semibold text-xl mb-4">Shoe Injuries</h3><div class="space-y-4"><div><h4 class="font-medium text-sm text-fg mb-1">Corns</h4><p class="text-fgmuted text-xs leading-relaxed">Bruise at seat of corn. Dry, moist, or suppurating. More common on inner heel.</p></div><div><h4 class="font-medium text-sm text-fg mb-1">Bruised Sole</h4><p class="text-fgmuted text-xs leading-relaxed">Like corn but elsewhere. From stony ground with thinned sole or unseated broad-webbed shoe.</p></div><div><h4 class="font-medium text-sm text-fg mb-1">Burnt Sole</h4><p class="text-fgmuted text-xs leading-relaxed">Hot shoe held too long on foot, especially with thick toe clip.</p></div></div></div>
+    </div>
+    <div class="mt-8 bg-bgcard border border-bordercol rounded-xl p-6 reveal"><div class="flex items-start gap-4"><div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0"><i class="fas fa-info-circle text-accent"></i></div><div><h3 class="font-display font-semibold text-lg mb-2">Capped Elbow</h3><p class="text-fgmuted text-sm leading-relaxed">Injury from inner heel of front shoe when lying down. Remedies: three-quarter shoe or sausage boots. <strong class="text-fg">Note:</strong> More often due to inadequate bedding; common with chronic lameness (navicular disease).</p></div></div></div>
+  </section>
+  <div class="section-divider max-w-6xl mx-auto"></div>
+
+  <section id="shoes" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div class="reveal"><p class="text-accent text-sm tracking-wider uppercase font-medium mb-3">Reference</p><h2 class="font-display text-3xl sm:text-4xl font-bold mb-4">Different Types of Shoes</h2><p class="text-fgmuted max-w-3xl mb-10">As light as possible but sufficient for 3–4 weeks. Each type serves a specific purpose.</p></div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d1"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">1</span><h3 class="font-display font-semibold">Ordinary Shoe</h3></div><p class="text-fgmuted text-sm leading-relaxed">Standard shoe for general riding and light work.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d2"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">2</span><h3 class="font-display font-semibold">Racing Plates</h3></div><p class="text-fgmuted text-sm leading-relaxed">Lightest shoe for racing. Steel, cast aluminum, or alloy.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d3"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">3</span><h3 class="font-display font-semibold">Polo Pony Shoes</h3></div><p class="text-fgmuted text-sm leading-relaxed">Small calkins on hind shoes. Fullered, concaved, light. No screws.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d1"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">4</span><h3 class="font-display font-semibold">Heavy Draught Shoes</h3></div><p class="text-fgmuted text-sm leading-relaxed">Calkin shoes for dray and farm horses with toe-pieces and calkins.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d2"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">5</span><h3 class="font-display font-semibold">Tips / Half-shoes</h3></div><p class="text-fgmuted text-sm leading-relaxed">Protect front part only. For horses at grass, especially young thoroughbreds.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d3"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">6</span><h3 class="font-display font-semibold">Three-quarter Shoe</h3></div><p class="text-fgmuted text-sm leading-relaxed">Half of one branch removed. For corns, capped elbow.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d1"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">7</span><h3 class="font-display font-semibold">Bar Shoe</h3></div><p class="text-fgmuted text-sm leading-relaxed">Bar across heels. For corns, weak heels, false quarter, seedy toe. Ensures frog-pressure.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d2"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">8</span><h3 class="font-display font-semibold">Egg Bar Shoe</h3></div><p class="text-fgmuted text-sm leading-relaxed">Heels turned towards each other and welded together. Extended heel support.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d3"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">9</span><h3 class="font-display font-semibold">Three-quarter Bar Shoe</h3></div><p class="text-fgmuted text-sm leading-relaxed">Bar shoe with heel portion contacting the corn removed.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d1"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">10</span><h3 class="font-display font-semibold">Rocker Bar Shoe</h3></div><p class="text-fgmuted text-sm leading-relaxed">Seated, broad-webbed, thicker at quarters. For chronic laminitis.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d2"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">11</span><h3 class="font-display font-semibold">Bar Pad</h3></div><p class="text-fgmuted text-sm leading-relaxed">Leather sole with rubber pad covering frog and bars. Fitted with short shoe.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d3"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">12</span><h3 class="font-display font-semibold">Gray's Flexible Bridge Pad</h3></div><p class="text-fgmuted text-sm leading-relaxed">Rubber pad on flexible metal strip. Sole not covered — can be cleaned. Absorbs concussion.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 sm:col-span-2 lg:col-span-2 reveal reveal-d1"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">13</span><h3 class="font-display font-semibold">Speedy-cutting Shoe</h3></div><p class="text-fgmuted text-sm leading-relaxed">Inner branch straightened where toe and quarter join. Spot identified with grease and soot. Often blind. Occurs at gallop or fast trot.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d2"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">14</span><h3 class="font-display font-semibold">Donkey Shoe</h3></div><p class="text-fgmuted text-sm leading-relaxed">Designed for donkeys' different hoof shape and conformation.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d3"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">15</span><h3 class="font-display font-semibold">Cattle Tip Shoe</h3></div><p class="text-fgmuted text-sm leading-relaxed">Ox-plates for cattle hoof care.</p></div>
+      <div class="shoe-card bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d1"><div class="flex items-center gap-3 mb-3"><span class="w-8 h-8 rounded-lg bg-accent/10 text-accent text-xs font-bold flex items-center justify-center font-body">16</span><h3 class="font-display font-semibold">Sausage Boot</h3></div><p class="text-fgmuted text-sm leading-relaxed">Protective boot for capped-elbow cases as alternative to three-quarter shoe.</p></div>
+    </div>
+  </section>
+  <div class="section-divider max-w-6xl mx-auto"></div>
+
+  <section id="quiz" class="py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+    <div class="reveal"><p class="text-accent text-sm tracking-wider uppercase font-medium mb-3">Test Yourself</p><h2 class="font-display text-3xl sm:text-4xl font-bold mb-4">Shoeing Knowledge Quiz</h2><p class="text-fgmuted max-w-3xl mb-10">15 questions covering hoof anatomy, shoeing principles, tools, faults, and shoe types.</p></div>
+    <div id="quiz-container" class="reveal">
+      <div id="quiz-start" class="bg-bgcard border border-bordercol rounded-2xl p-8 sm:p-12 text-center"><div class="w-20 h-20 rounded-2xl bg-accent/10 flex items-center justify-center mx-auto mb-6"><i class="fas fa-brain text-accent text-3xl"></i></div><h3 class="font-display text-2xl font-bold mb-3">Ready to Test Your Knowledge?</h3><p class="text-fgmuted mb-2">15 multiple-choice questions</p><p class="text-fgmuted text-sm mb-8">Covering anatomy, essentials, tools, faults, injuries, and shoe types</p><button id="quiz-start-btn" class="inline-flex items-center gap-2 px-8 py-3 bg-accent text-bg font-semibold rounded-lg hover:bg-accentlight transition-colors"><span>Begin Quiz</span><i class="fas fa-arrow-right text-sm"></i></button></div>
+      <div id="quiz-question" class="hidden">
+        <div class="mb-6"><div class="flex items-center justify-between text-sm mb-2"><span class="text-fgmuted">Question <span id="q-current" class="text-fg font-medium">1</span> of <span id="q-total" class="text-fg font-medium">15</span></span><span class="text-fgmuted">Score: <span id="q-score" class="text-accent font-medium">0</span></span></div><div class="w-full h-2 bg-bordercol rounded-full overflow-hidden"><div id="q-progress" class="quiz-progress-bar h-full bg-accent rounded-full" style="width:0%"></div></div></div>
+        <div class="bg-bgcard border border-bordercol rounded-2xl p-6 sm:p-8"><h3 id="q-text" class="font-display text-xl sm:text-2xl font-semibold mb-6"></h3><div id="q-options" class="space-y-3"></div><div id="q-explanation" class="hidden mt-6 p-4 rounded-xl text-sm leading-relaxed"></div></div>
+        <div class="mt-5 flex justify-end"><button id="q-next" class="hidden inline-flex items-center gap-2 px-6 py-3 bg-accent text-bg font-semibold rounded-lg hover:bg-accentlight transition-colors"><span>Next</span><i class="fas fa-arrow-right text-sm"></i></button></div>
+      </div>
+      <div id="quiz-results" class="hidden">
+        <div class="bg-bgcard border border-bordercol rounded-2xl p-8 sm:p-12 text-center pop-in">
+          <div class="relative w-40 h-40 mx-auto mb-8"><svg class="w-full h-full -rotate-90" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#1e2b22" stroke-width="8"/><circle id="result-ring" class="quiz-result-ring" cx="60" cy="60" r="52" fill="none" stroke="#d4a641" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"/></svg><div class="absolute inset-0 flex flex-col items-center justify-center"><span id="result-pct" class="font-display text-4xl font-bold text-fg">0%</span><span class="text-fgmuted text-xs">Score</span></div></div>
+          <h3 id="result-title" class="font-display text-2xl font-bold mb-2"></h3><p id="result-desc" class="text-fgmuted mb-2"></p>
+          <p class="text-fgmuted text-sm mb-8">You answered <span id="result-correct" class="text-accent font-medium"></span> out of <span id="result-total" class="text-fg font-medium">15</span> correctly</p>
+          <div id="result-review" class="text-left mb-8 space-y-3 max-h-80 overflow-y-auto pr-2"></div>
+          <div class="flex flex-wrap justify-center gap-3"><button id="quiz-retry" class="inline-flex items-center gap-2 px-6 py-3 bg-accent text-bg font-semibold rounded-lg hover:bg-accentlight transition-colors"><i class="fas fa-rotate-right text-sm"></i><span>Retry Quiz</span></button><a href="#hero" class="inline-flex items-center gap-2 px-6 py-3 border border-bordercol text-fg rounded-lg hover:border-accent/50 transition-colors"><span>Review Material</span></a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-divider max-w-6xl mx-auto"></div>
+
+  <section class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div class="reveal"><p class="text-accent text-sm tracking-wider uppercase font-medium mb-3">Glossary</p><h2 class="font-display text-3xl sm:text-4xl font-bold mb-10">Miscellaneous Terms</h2></div>
+    <div class="grid sm:grid-cols-2 lg:col-span-3 gap-5">
+      <div class="bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d1"><h4 class="font-display font-semibold text-accent mb-2">Fireman</h4><p class="text-fgmuted text-sm">In a large forge, makes and fits the shoe.</p></div>
+      <div class="bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d2"><h4 class="font-display font-semibold text-accent mb-2">Doorman / Driver</h4><p class="text-fgmuted text-sm">Removes old shoes and nails on new ones ("driver" in Scotland).</p></div>
+      <div class="bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d3"><h4 class="font-display font-semibold text-accent mb-2">Quarter</h4><p class="text-fgmuted text-sm">Part of the hoof between toe and heel.</p></div>
+      <div class="bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d1"><h4 class="font-display font-semibold text-accent mb-2">Web / Cover</h4><p class="text-fgmuted text-sm">Whole substance of the shoe, or often just the width. "Plenty of cover" = "broad-webbed".</p></div>
+      <div class="bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d2"><h4 class="font-display font-semibold text-accent mb-2">Branch</h4><p class="text-fgmuted text-sm">Toe to heel on each side. A "blind" branch has no nail holes.</p></div>
+      <div class="bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d3"><h4 class="font-display font-semibold text-accent mb-2">Bearing / Solar Surface</h4><p class="text-fgmuted text-sm">Shoe surface in contact with foot. Other side is ground surface.</p></div>
+      <div class="bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d1"><h4 class="font-display font-semibold text-accent mb-2">Bar Clips</h4><p class="text-fgmuted text-sm">Drawn on inner circumference at heels. Rest inside bars for support.</p></div>
+      <div class="bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d2"><h4 class="font-display font-semibold text-accent mb-2">Drawing Clips</h4><p class="text-fgmuted text-sm">Making clips with riveting hub of hand hammer while hot shoe is over anvil edge.</p></div>
+      <div class="bg-bgcard border border-bordercol rounded-xl p-5 reveal reveal-d3"><h4 class="font-display font-semibold text-accent mb-2">Clench</h4><p class="text-fgmuted text-sm">Nail stump after point wrenched off, beaten down to a small hook holding the shoe.</p></div>
+    </div>
+  </section>
+
+  <footer class="border-t border-bordercol py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2"><div class="w-7 h-7 rounded-md bg-gradient-to-br from-accent to-accentdark flex items-center justify-center"><i class="fas fa-horse text-bg text-xs"></i></div><span class="font-display font-bold text-fg">Behavior Activity</span></div>
+      <p class="text-fgmuted text-sm text-center">Developed by Ahmed Elrosasy</p>
+      <p class="text-fgmuted/50 text-xs">Educational Reference Guide</p>
+    </div>
+  </footer>
+
+  <button id="back-to-top" class="fixed bottom-6 right-6 w-10 h-10 rounded-full bg-accent text-bg flex items-center justify-center shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-40 hover:bg-accentlight" aria-label="Back to top"><i class="fas fa-arrow-up text-sm"></i></button>
+
+  <script>
+    (function(){const c=document.getElementById('particles-canvas'),x=c.getContext('2d');let ps=[],w,h;function rs(){w=c.width=innerWidth;h=c.height=innerHeight;}rs();addEventListener('resize',rs);class P{constructor(){this.r();}r(){this.x=Math.random()*w;this.y=Math.random()*h;this.r=Math.random()*1.5+.3;this.vx=(Math.random()-.5)*.2;this.vy=(Math.random()-.5)*.15-.1;this.a=Math.random()*.2+.04;}u(){this.x+=this.vx;this.y+=this.vy;if(this.x<-10||this.x>w+10||this.y<-10||this.y>h+10)this.r();}d(){x.beginPath();x.arc(this.x,this.y,Math.max(.1,this.r),0,Math.PI*2);x.fillStyle=`rgba(212,166,65,${this.a})`;x.fill();}}for(let i=0;i<55;i++)ps.push(new P());(function a(){x.clearRect(0,0,w,h);ps.forEach(p=>{p.u();p.d();});requestAnimationFrame(a);})();})();
+
+    const ro=new IntersectionObserver(e=>{e.forEach(el=>{if(el.isIntersecting){el.target.classList.add('visible');ro.unobserve(el.target);}});},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+    const so=new IntersectionObserver(e=>{e.forEach(el=>{if(el.isIntersecting){const t=el.target,n=parseInt(t.dataset.target);let c=0;const s=Math.max(1,Math.ceil(n/40));const iv=setInterval(()=>{c+=s;if(c>=n){c=n;clearInterval(iv);}t.textContent=c+(n===45?'°':n===12?' mo':'');},30);so.unobserve(t);}});},{threshold:.5});
+    document.querySelectorAll('.stat-value[data-target]').forEach(el=>so.observe(el));
+
+    document.querySelectorAll('.tab-btn').forEach(b=>{b.addEventListener('click',()=>{const id=b.dataset.tab;document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('tab-'+id).classList.add('active');});});
+
+    document.querySelectorAll('.accordion-trigger').forEach(t=>{t.addEventListener('click',()=>{const bd=t.nextElementSibling,ic=t.querySelector('.accordion-icon'),io=bd.classList.contains('open');document.querySelectorAll('.accordion-body').forEach(b=>b.classList.remove('open'));document.querySelectorAll('.accordion-icon').forEach(i=>i.classList.remove('rotated'));document.querySelectorAll('.accordion-trigger').forEach(x=>x.setAttribute('aria-expanded','false'));if(!io){bd.classList.add('open');ic.classList.add('rotated');t.setAttribute('aria-expanded','true');}});});
+
+    const mt=document.getElementById('mobile-toggle'),mm=document.getElementById('mobile-menu');
+    mt.addEventListener('click',()=>{mm.classList.toggle('hidden');const i=mt.querySelector('i');i.classList.toggle('fa-bars');i.classList.toggle('fa-xmark');});
+    document.querySelectorAll('.mobile-link').forEach(l=>{l.addEventListener('click',()=>{mm.classList.add('hidden');const i=mt.querySelector('i');i.classList.add('fa-bars');i.classList.remove('fa-xmark');});});
+
+    const bb=document.getElementById('back-to-top');
+    addEventListener('scroll',()=>{if(scrollY>600){bb.style.opacity='1';bb.style.pointerEvents='auto';}else{bb.style.opacity='0';bb.style.pointerEvents='none';}});
+    bb.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+
+    const secs=document.querySelectorAll('section[id]'),nls=document.querySelectorAll('.nav-link');
+    addEventListener('scroll',()=>{let cur='';secs.forEach(s=>{if(scrollY>=s.offsetTop-100)cur=s.id;});nls.forEach(l=>{l.classList.remove('active');if(l.getAttribute('href')==='#'+cur)l.classList.add('active');});});
+
+    const hs=document.getElementById('hero'),gs=hs.querySelectorAll('.hero-glow');
+    hs.addEventListener('mousemove',e=>{const r=hs.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;gs[0].style.left=x+'px';gs[0].style.top=y+'px';gs[1].style.left=(x+100)+'px';gs[1].style.top=(y-50)+'px';});
+
+    const quizData=[
+      {q:"What material is the horny hoof primarily composed of?",opts:["Collagen","Keratin","Calcium phosphate","Elastin"],correct:1,expl:"The horny hoof is composed of practically the same material as the horns or claws of other animals — keratin."},
+      {q:"Approximately how many horny laminae does the inner wall surface carry?",opts:["200","400","600","800"],correct:2,expl:"The inner surface of the wall carries about 600 horny laminae which dovetail with the sensitive laminae."},
+      {q:"What is the correct angle of the fore hoof at the toe with the ground?",opts:["35°","45°","55°","65°"],correct:1,expl:"The angle of the wall at the toe of the fore hoof should be about 45° with the ground."},
+      {q:"How long does it take for the wall to grow from coronet to ground at the toe?",opts:["6 months","9 months","12 months","15 months"],correct:2,expl:"It requires about 12 months to grow from the coronet to the ground at the toe."},
+      {q:"What is the primary function of the frog?",opts:["Decorative purpose only","Anti-concussion and anti-slipping device","Nail attachment point","Sole protection from above"],correct:1,expl:"The frog is Nature's anti-concussion and anti-slipping device. It also acts as a pump to prevent blood stasis."},
+      {q:"What is the 'periople'?",opts:["A type of nail","A layer of hard varnish-like horn preventing evaporation","The sensitive part of the sole","A shoeing tool"],correct:1,expl:"The periople is a layer of hard, varnish-like horn nourished by the marginal matrix that prevents undue evaporation and splitting."},
+      {q:"What is the 'seat of corn'?",opts:["Where corn is stored","The angle at each heel where the wall bends","The center of the sole","The coronary band"],correct:1,expl:"The wall forms an angle at each heel called the 'seat of corn' or the 'angle of the heel'."},
+      {q:"How much heel expansion typically occurs when the foot bears weight?",opts:["1/4 inch to 1/2 inch","1/14 inch to 1/8 inch","1 inch to 2 inches","No measurable expansion"],correct:1,expl:"Though not great in actual measurement (varying from about 1/14 in. to 1/8 in.), this expansion is important for soundness."},
+      {q:"What is a 'blind' branch on a shoe?",opts:["A broken branch","A branch with no nail holes stamped in it","A branch that cannot be seen","A branch for blind horses"],correct:1,expl:"A branch is said to be blind when there are no nail holes stamped in it."},
+      {q:"What does the number on a horseshoe nail represent?",opts:["Length in millimeters","The weight in lbs of 1000 nails of that size","The diameter of the shank","The number of threads"],correct:1,expl:"The size number equals the weight in lbs of 1000 nails of that size. E.g., No. 5 = 1000 nails weigh 5 lb."},
+      {q:"Which fault should NEVER be permitted under any circumstances?",opts:["Rasping the outer wall","Paring the sole","Opening the heels (cutting away bars)","Easing the heels"],correct:2,expl:"Opening the heels (cutting away the bars) should never be permitted under any circumstances. It leads to shrinkage and atrophy."},
+      {q:"What is a 'drawn nail'?",opts:["A nail pulled out during shoe removal","A misdirected nail withdrawn after pricking sensitive structures","A nail used for drawing clips","A very long nail"],correct:1,expl:"When a farrier misdirects a nail, then withdraws it having pricked the sensitive structures, it is called a 'drawn nail'."},
+      {q:"Which shoe type is used for chronic laminitis to allow the horse to rock back on its heels?",opts:["Bar shoe","Egg bar shoe","Rocker bar shoe","Three-quarter bar shoe"],correct:2,expl:"The rocker bar shoe is thicker at the quarters than at toe and heels, allowing the animal to throw himself back on his heels for greatest relief."},
+      {q:"What is the maximum time a shoe should remain on a horse's hoof?",opts:["2 weeks","1 month","6 weeks","3 months"],correct:1,expl:"No shoe should remain on a horse's hoof for more than a month."},
+      {q:"Which matrix nourishes and produces the horn of the wall?",opts:["Solar matrix","Cuneate matrix","Laminar matrix","Coronary matrix"],correct:3,expl:"The coronary matrix lies around the coronet from one heel to the other, and from it grows the horn of the wall."}
+    ];
+
+    let currentQ=0,score=0,answered=false,userAnswers=[];
+    const quizStart=document.getElementById('quiz-start'),quizQuestion=document.getElementById('quiz-question'),quizResults=document.getElementById('quiz-results'),startBtn=document.getElementById('quiz-start-btn'),nextBtn=document.getElementById('q-next'),retryBtn=document.getElementById('quiz-retry');
+    startBtn.addEventListener('click',()=>{quizStart.classList.add('hidden');quizQuestion.classList.remove('hidden');currentQ=0;score=0;userAnswers=[];loadQuestion();});
+    retryBtn.addEventListener('click',()=>{quizResults.classList.add('hidden');quizQuestion.classList.remove('hidden');currentQ=0;score=0;userAnswers=[];loadQuestion();});
+    nextBtn.addEventListener('click',()=>{currentQ++;if(currentQ>=quizData.length){showResults();}else{loadQuestion();}});
+    function loadQuestion(){answered=false;const d=quizData[currentQ];document.getElementById('q-current').textContent=currentQ+1;document.getElementById('q-total').textContent=quizData.length;document.getElementById('q-score').textContent=score;document.getElementById('q-progress').style.width=(currentQ/quizData.length*100)+'%';document.getElementById('q-text').textContent=d.q;nextBtn.classList.add('hidden');const explEl=document.getElementById('q-explanation');explEl.classList.add('hidden');const optsEl=document.getElementById('q-options');optsEl.innerHTML='';d.opts.forEach((opt,i)=>{const div=document.createElement('div');div.className='quiz-option rounded-xl p-4 flex items-center gap-3';div.innerHTML=`<span class="w-8 h-8 rounded-lg bg-bg/60 flex items-center justify-center text-sm font-medium text-fgmuted flex-shrink-0">${String.fromCharCode(65+i)}</span><span class="text-sm">${opt}</span>`;div.addEventListener('click',()=>selectAnswer(i,div,d));optsEl.appendChild(div);});}
+    function selectAnswer(idx,el,d){if(answered)return;answered=true;userAnswers.push({qIdx:currentQ,selected:idx,correct:d.correct});const opts=document.querySelectorAll('.quiz-option');opts.forEach(o=>o.classList.add('disabled'));if(idx===d.correct){el.classList.add('correct');score++;document.getElementById('q-score').textContent=score;}else{el.classList.add('wrong');opts[d.correct].classList.add('correct');}const explEl=document.getElementById('q-explanation');explEl.className='mt-6 p-4 rounded-xl text-sm leading-relaxed '+(idx===d.correct?'bg-green/5 border border-green/20 text-green':'bg-red-950/20 border border-red-900/30 text-red-300/80');explEl.innerHTML=`<i class="fas ${idx===d.correct?'fa-check-circle':'fa-info-circle'} mr-2"></i>${d.expl}`;explEl.classList.remove('hidden');nextBtn.classList.remove('hidden');nextBtn.querySelector('span').textContent=currentQ>=quizData.length-1?'See Results':'Next';document.getElementById('q-progress').style.width=((currentQ+1)/quizData.length*100)+'%';}
+    function showResults(){quizQuestion.classList.add('hidden');quizResults.classList.remove('hidden');const pct=Math.round(score/quizData.length*100);document.getElementById('result-correct').textContent=score;document.getElementById('result-total').textContent=quizData.length;document.getElementById('result-pct').textContent=pct+'%';const circ=326.73,off=circ-(circ*pct/100);setTimeout(()=>{document.getElementById('result-ring').style.strokeDashoffset=off;},100);let title,desc;if(pct>=90){title="Outstanding!";desc="You have an excellent grasp of horse shoeing principles.";}else if(pct>=70){title="Well Done!";desc="Solid knowledge with a few areas to review.";}else if(pct>=50){title="Good Effort";desc="You know the basics but should review the material again.";}else{title="Keep Studying";desc="Review the guide above and try again — you'll improve!";}document.getElementById('result-title').textContent=title;document.getElementById('result-desc').textContent=desc;const ring=document.getElementById('result-ring');if(pct>=70)ring.setAttribute('stroke','#4a9e6e');else if(pct>=50)ring.setAttribute('stroke','#d4a641');else ring.setAttribute('stroke','#c0392b');const reviewEl=document.getElementById('result-review');reviewEl.innerHTML='';userAnswers.forEach((a,i)=>{const d=quizData[a.qIdx],ok=a.selected===d.correct;const div=document.createElement('div');div.className='p-3 rounded-lg border text-sm '+(ok?'border-green/20 bg-green/5':'border-red-900/30 bg-red-950/10');div.innerHTML=`<div class="flex items-start gap-2"><i class="fas ${ok?'fa-check text-green':'fa-xmark text-red-400/70'} mt-0.5"></i><div><p class="text-fg font-medium text-xs mb-1">${i+1}. ${d.q}</p>${!ok?`<p class="text-red-300/70 text-xs">Your answer: ${d.opts[a.selected]}</p><p class="text-green text-xs">Correct: ${d.opts[d.correct]}</p>`:''}</div></div>`;reviewEl.appendChild(div);});}
+  </script>
+</body>
+</html>
